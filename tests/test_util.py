@@ -73,6 +73,16 @@ class TestUtil(unittest.TestCase):
         ):
             pass
 
+    def test_current_directory_restores_cwd_on_exception(self):
+        """Ensure current_directory restores the original cwd when the body raises."""
+        original_cwd = os.getcwd()
+        with TemporaryDirectory() as target_dir:
+            with self.assertRaises(RuntimeError):
+                with util.current_directory(target_dir):
+                    self.assertEqual(os.path.realpath(os.getcwd()), os.path.realpath(target_dir))
+                    raise RuntimeError("boom")
+            self.assertEqual(os.path.realpath(os.getcwd()), os.path.realpath(original_cwd))
+
     @mock.patch("pythonforandroid.util.walk")
     def test_walk_valid_filens(self, mock_walk):
         """
